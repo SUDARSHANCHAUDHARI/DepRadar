@@ -32,6 +32,18 @@ PRUNE = {"node_modules", "build", ".gradle", "DerivedData", "graphify-out",
          "Pods", ".venv", "venv", "dist", ".next", "vendor"}
 
 W, B, DIM, G, Y, R, CY = "\033[0m", "\033[1m", "\033[90m", "\033[32m", "\033[33m", "\033[31m", "\033[36m"
+CTRL = re.compile(r"[\x00-\x1f\x7f-\x9f]")
+
+
+def clean(s: str) -> str:
+    """Strip control chars (ANSI escapes) from scanned names before printing."""
+    return CTRL.sub("", s)
+
+
+def json_for_script(obj) -> str:
+    """JSON safe to embed inside <script>: no </script> breakout from scanned data."""
+    return (json.dumps(obj).replace("<", "\\u003c").replace(">", "\\u003e")
+            .replace("&", "\\u0026"))
 
 
 def repo_of(path: Path, root: Path) -> str:
@@ -73,6 +85,8 @@ def parse_package_json(fp: Path) -> dict:
         data = json.loads(fp.read_text(errors="ignore"))
     except (OSError, json.JSONDecodeError):
         return out
+    if not isinstance(data, dict):
+        return out
     for section in ("dependencies", "devDependencies"):
         deps = data.get(section, {})
         if isinstance(deps, dict):
@@ -107,20 +121,21 @@ def render_term(libs: dict, show_all: bool):
     for lib, vers in items:
         n = len(vers)
         col = R if n >= 4 else Y
-        print(f"  {col}{lib:<40}{W} {n} versions")
+        print(f"  {col}{clean(lib):<40}{W} {n} versions")
         for ver, repos in sorted(vers.items(), key=lambda x: -len(x[1])):
-            print(f"      {ver:<16} {DIM}{len(repos)} repo(s): {', '.join(sorted(repos)[:3])}"
+            print(f"      {clean(ver):<16} {DIM}{len(repos)} repo(s): "
+                  f"{clean(', '.join(sorted(repos)[:3]))}"
                   f"{'…' if len(repos) > 3 else ''}{W}")
     if show_all:
         print(f"\n{B}  SINGLE-VERSION LIBS{W}")
         for lib, vers in sorted(libs.items()):
             if len(vers) == 1:
                 ver = next(iter(vers))
-                print(f"  {lib:<40} {ver}")
+                print(f"  {clean(lib):<40} {clean(ver)}")
     print()
 
 
-def render_html(libs: dict, root: Path):
+def render_html(libs: dict, root: Path, open_after: bool = True):
     rows = []
     for lib, vers in libs.items():
         rows.append({"lib": lib, "count": len(vers),
@@ -146,7 +161,7 @@ input{background:#1a1a1a;border:1px solid #2a2a2a;color:#e0e0e0;border-radius:8p
 <div class="controls"><input id="q" placeholder="Filter library…" oninput="render()"><label style="margin-left:12px;color:#888"><input type="checkbox" id="drift" checked onchange="render()"> drift only</label></div></div>
 <div class="main" id="list"></div>
 <script>
-const DATA=""" + json.dumps(rows) + """;
+const DATA=""" + json_for_script(rows) + """;
 function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
 function render(){
 const q=document.getElementById('q').value.toLowerCase();const driftOnly=document.getElementById('drift').checked;
@@ -162,7 +177,8 @@ render();
 <footer style="text-align:center;color:#555;font-size:11px;padding:20px 28px;border-top:1px solid #222;margin-top:12px">DepRadar v1.0 · Sudarshan Chaudhari · SudarshanTechLabs · © 2026 SudarshanTechLabs. All rights reserved. · <a href="mailto:sunny.sudarshan@gmail.com" style="color:#7c9cff">sunny.sudarshan@gmail.com</a></footer>
 </body></html>""", encoding="utf-8")
     print(f"  wrote {out}  ({out.stat().st_size // 1024}KB, {len(libs)} libs)")
-    subprocess.run(["open", str(out)], check=False)
+    if open_after:
+        subprocess.run(["open", str(out)], check=False)
 
 
 def main():
@@ -178,7 +194,7 @@ def main():
     a = ap.parse_args()
     libs = collect(Path(a.root))
     if a.html:
-        render_html(libs, Path(a.root))
+        render_html(libs, Path(a.root), open_after=not a.no_open)
     else:
         render_term(libs, a.all)
 
