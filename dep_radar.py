@@ -27,7 +27,7 @@ from collections import defaultdict
 from datetime import datetime, timezone
 
 HERE = Path(__file__).resolve().parent
-DEFAULT_ROOT = Path.home() / "SUDARSHAN_CODE" / "sudarshan_repos"
+DEFAULT_ROOT = Path.cwd()
 PRUNE = {"node_modules", "build", ".gradle", "DerivedData", "graphify-out",
          "Pods", ".venv", "venv", "dist", ".next", "vendor"}
 
@@ -174,7 +174,7 @@ ${r.versions.map(v=>`<div class="ver"><span class="vn">${esc(v.v)}</span><span c
 }
 render();
 </script>
-<footer style="text-align:center;color:#555;font-size:11px;padding:20px 28px;border-top:1px solid #222;margin-top:12px">DepRadar v1.0 · Sudarshan Chaudhari · SudarshanTechLabs · © 2026 SudarshanTechLabs. All rights reserved. · <a href="mailto:sunny.sudarshan@gmail.com" style="color:#7c9cff">sunny.sudarshan@gmail.com</a></footer>
+<footer style="text-align:center;color:#555;font-size:11px;padding:20px 28px;border-top:1px solid #222;margin-top:12px">DepRadar v1.0 · Sudarshan Chaudhari · SudarshanTechLabs · © 2026 SudarshanTechLabs. MIT License. · <a href="mailto:sunny.sudarshan@gmail.com" style="color:#7c9cff">sunny.sudarshan@gmail.com</a></footer>
 </body></html>""", encoding="utf-8")
     print(f"  wrote {out}  ({out.stat().st_size // 1024}KB, {len(libs)} libs)")
     if open_after:
@@ -184,7 +184,7 @@ render();
 def main():
     if "--about" in sys.argv:
         print("\n  DepRadar v1.0\n  Author:  Sudarshan Chaudhari\n  Company: SudarshanTechLabs\n"
-              "  © 2026 SudarshanTechLabs. All rights reserved.\n  sunny.sudarshan@gmail.com\n")
+              "  © 2026 SudarshanTechLabs. MIT License.\n  sunny.sudarshan@gmail.com\n")
         return
     ap = argparse.ArgumentParser(description="DepRadar — dependency version drift")
     ap.add_argument("--html", action="store_true")
