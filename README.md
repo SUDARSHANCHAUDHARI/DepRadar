@@ -20,7 +20,7 @@ _Screenshot coming soon._
 
 ## Installation
 
-Clone the private repository, then run the documented commands from its root. Install any dependencies listed under Requirements.
+Clone the repository, then run the documented commands from its root. Install any dependencies listed under Requirements.
 
 ```bash
 git clone https://github.com/SUDARSHANCHAUDHARI/DepRadar.git
@@ -30,7 +30,7 @@ cd DepRadar
 ## Usage
 
 ```bash
-python3 dep_radar.py                 # terminal: drift report
+python3 dep_radar.py                 # terminal: drift report for repos under the current folder
 python3 dep_radar.py --html
 python3 dep_radar.py --all           # include libs with a single version too
 python3 dep_radar.py --root PATH
@@ -42,7 +42,7 @@ python3 dep_radar.py --root PATH
 
 ## Tools catalog
 
-Part of the private [SudarshanTechLabs Tools Catalog](https://github.com/SUDARSHANCHAUDHARI/ToolsCatalog), which tracks related utilities and portfolio readiness.
+Part of the [SudarshanTechLabs Tools Catalog](https://github.com/SUDARSHANCHAUDHARI/ToolsCatalog), which tracks related utilities and portfolio readiness.
 
 ## About
 
